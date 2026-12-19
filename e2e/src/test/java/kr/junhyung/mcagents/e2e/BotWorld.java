@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Set;
 import org.testcontainers.Testcontainers;
 import org.testcontainers.containers.BindMode;
 import org.testcontainers.containers.GenericContainer;
@@ -34,8 +35,16 @@ final class BotWorld implements AutoCloseable {
     private static final String FIXTURE = "mcagents";
     private static final String SERVER_ALIAS = "paper";
 
-    /** The FastAsyncWorldEdit build that supports both Minecraft versions the fixture runs on. */
+    /** The FastAsyncWorldEdit build the fixture installs, on a server it supports. */
     private static final String FAWE_VERSION = "2.16.1";
+
+    /**
+     * The Minecraft versions {@link #FAWE_VERSION} is published for on Modrinth. On any other the image
+     * refuses to install it and the server never starts, so it is left out there and the WorldEdit
+     * cases are skipped rather than failed: FAWE has no build for 26.4 yet, and the fabric bot moved to
+     * 26.4 without it. Moving FAWE_VERSION on means moving this with it.
+     */
+    private static final Set<String> FAWE_SUPPORTS = Set.of("26.1", "26.1.1", "26.1.2", "26.2", "26.3");
     private static final int MC_PORT = 25565;
 
     /** Boot, world generation and a datapack. Slow the first time an image is pulled. */
@@ -60,6 +69,7 @@ final class BotWorld implements AutoCloseable {
     private final Network network = Network.newNetwork();
     private final GenericContainer<?> server;
     private final GenericContainer<?> bot;
+    private final boolean worldEdit;
 
     /**
      * @param hubPrefix what goes in front of the Paper image's Docker Hub name. Empty is Docker Hub;
@@ -89,12 +99,6 @@ final class BotWorld implements AutoCloseable {
             .withEnv("MEMORY", "2G")
             .withEnv("RCON_CMDS_STARTUP", "op " + BOT + "\ndifficulty peaceful\nweather clear 1000000")
             /*
-            FastAsyncWorldEdit, pinned, for the tools that drive it. The image fetches it from Modrinth
-            at start; a version that says it supports this Minecraft version is the one to pin, since
-            the image's own resolution picks the newest and a newer one may have moved on.
-            */
-            .withEnv("MODRINTH_PROJECTS", "fastasyncworldedit:" + FAWE_VERSION)
-            /*
             The image copies it into the world's datapack directory before the server starts, which
             is the only way it lands there owned by the user the server runs as. Mounting it
             straight into the world makes Docker create the world directory owned by root, and the
@@ -108,15 +112,34 @@ final class BotWorld implements AutoCloseable {
             /*
             No connection throttle. restart-bot is a leave and a join a second apart, and Paper refused
             that as "Connection throttled!", which hid an azalea bot answering a join it never made.
-            The image fetches the default bukkit.yml before the first start so that it can be patched.
+            The image fetches the version's default configuration before the first start so that it can
+            be patched; which file holds the throttle is decided below.
             */
             .withEnv("PATCH_DEFINITIONS", "/patches")
-            .withCopyFileToContainer(MountableFile.forClasspathResource("paper/no-connection-throttle.json"),
-                "/patches/no-connection-throttle.json")
             .withNetwork(network)
             .withNetworkAliases(SERVER_ALIAS)
             .withStartupAttempts(START_ATTEMPTS)
             .waitingFor(Wait.forLogMessage(".*RCON running.*\\n", 1).withStartupTimeout(SERVER_START));
+
+        /*
+        Up to 26.3 the throttle is bukkit.yml's. 26.4 has no bukkit.yml and keeps it in paper-global.yml
+        under misc, where an older Paper has no such key, and a patch whose path is not there stops the
+        image before the server starts. So each server gets the one patch its version reads.
+        */
+        String throttlePatch = keepsThrottleInPaperGlobal(minecraftVersion)
+            ? "no-connection-throttle-paper.json" : "no-connection-throttle.json";
+        server.withCopyFileToContainer(MountableFile.forClasspathResource("paper/" + throttlePatch),
+            "/patches/" + throttlePatch);
+
+        worldEdit = FAWE_SUPPORTS.contains(minecraftVersion);
+        if (worldEdit) {
+            /*
+            FastAsyncWorldEdit, pinned, for the tools that drive it. The image fetches it from Modrinth
+            at start; a version that says it supports this Minecraft version is the one to pin, since
+            the image's own resolution picks the newest and a newer one may have moved on.
+            */
+            server.withEnv("MODRINTH_PROJECTS", "fastasyncworldedit:" + FAWE_VERSION);
+        }
 
         bot = new GenericContainer<>(botImage)
             .withEnv("MCP_SERVER_HOST", "host.testcontainers.internal")
@@ -148,6 +171,19 @@ final class BotWorld implements AutoCloseable {
 
     private static String assets(String botImage) {
         return "mc-agents-e2e-" + botImage.replaceAll("[^A-Za-z0-9_.-]", "-");
+    }
+
+    /** Whether a Paper of this version keeps its connection throttle in paper-global.yml: 26.4 and later. */
+    private static boolean keepsThrottleInPaperGlobal(String minecraftVersion) {
+        String[] parts = minecraftVersion.split("\\.");
+        int major = Integer.parseInt(parts[0]);
+        int minor = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
+        return major > 26 || major == 26 && minor >= 4;
+    }
+
+    /** Whether the server has FastAsyncWorldEdit, which it has on every version FAWE is built for. */
+    boolean hasWorldEdit() {
+        return worldEdit;
     }
 
     /** The server first: a bot that reaches a world before there is one has nothing to join. */

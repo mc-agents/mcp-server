@@ -2154,8 +2154,8 @@ class BotEndToEndTest {
         agent.mustCall("wait-ticks", Map.of("bot", BotWorld.BOT, "ticks", 10));
         /*
         "unless" rather than a failed "if", because a failed test answers the console with nothing.
-        The condition is named twice: 26.3 reads type, 26.1.2 reads condition, and each ignores the
-        other's key.
+        The condition is named twice: 26.3 and later read type, 26.1.2 reads condition, and each
+        ignores the other's key.
         */
         String predicate = " predicate {type:\"minecraft:entity_properties\","
             + "condition:\"minecraft:entity_properties\",entity:\"this\","
@@ -3531,6 +3531,12 @@ class BotEndToEndTest {
             + " cannot be worked out. Read a box that is inside the world."), read);
     }
 
+    /** Skips a case that drives WorldEdit on a server FastAsyncWorldEdit has no build for. */
+    private void requiresWorldEdit() {
+        Assumptions.assumeTrue(world.hasWorldEdit(), "FastAsyncWorldEdit has no build for Minecraft "
+            + System.getProperty("e2e.minecraft.version") + ", so the server has no WorldEdit");
+    }
+
     /**
      * The selection read off the channel WorldEdit describes it on, and not out of chat. The
      * corners are set with the plugin's own commands and then asked for: what comes back is what
@@ -3539,6 +3545,7 @@ class BotEndToEndTest {
      */
     @Test
     void theSelectionIsReadFromTheChannelWorldEditDescribesItOn() {
+        requiresWorldEdit();
         agent.requiresOffered("read-selection", Map.of("bot", BotWorld.BOT, "timeoutMs", 5000));
         /* //desel and not //sel cuboid: naming the selector the session already has leaves its corners where they were. */
         agent.mustCall("run-command", Map.of("bot", BotWorld.BOT, "command", "//desel"));
@@ -3567,6 +3574,7 @@ class BotEndToEndTest {
      */
     @Test
     void aRegionGoesDownWithEveryBoxConfirmedOnTheChannel() {
+        requiresWorldEdit();
         agent.requires("import-region", "write-region");
         agent.requiresOffered("read-selection", Map.of("bot", BotWorld.BOT, "timeoutMs", 5000));
         world.run("tp " + BotWorld.BOT + " 60 -59 2");
@@ -3594,6 +3602,7 @@ class BotEndToEndTest {
      */
     @Test
     void anEditIsMadeThroughWorldEditMeasuredAndReadBack() {
+        requiresWorldEdit();
         agent.requires("build-region", "verify-region");
         agent.requiresOffered("read-region", Map.of("bot", BotWorld.BOT,
             "from", Map.of("x", 0, "y", -60, "z", 0), "to", Map.of("x", 0, "y", -60, "z", 0)));
@@ -3625,6 +3634,7 @@ class BotEndToEndTest {
      */
     @Test
     void aDesignedShapeIsImportedPutDownAndReadBackAsItsLayers() {
+        requiresWorldEdit();
         agent.requires("import-region", "write-region");
         agent.requiresOffered("read-region", Map.of("bot", BotWorld.BOT,
             "from", Map.of("x", 0, "y", -60, "z", 0), "to", Map.of("x", 0, "y", -60, "z", 0)));

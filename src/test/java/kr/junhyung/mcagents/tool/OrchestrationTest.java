@@ -235,6 +235,6 @@ class OrchestrationTest {
         orchestration.call(catalog.get("join-server"),
                 Map.of("name", "qa-aza-1", "host", "paper.mc-agents.svc", "kind", "azalea"));
 
-        assertEquals(Map.of("qa-fab-1", "26.3", "qa-aza-1", "26.1.2"), cluster.versions);
+        assertEquals(Map.of("qa-fab-1", "26.4", "qa-aza-1", "26.1.2"), cluster.versions);
     }
 }

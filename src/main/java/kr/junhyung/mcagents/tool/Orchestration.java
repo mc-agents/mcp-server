@@ -63,10 +63,10 @@ public class Orchestration {
 
     /*
     The version each kind of bot is built for, which is what a bot started without one is asked to
-    be. The two stopped agreeing at 26.3: azalea has no release that speaks it, so a headless bot
-    stays a version behind until it does.
+    be. The two stopped agreeing at 26.3, and fabric has since moved on to 26.4: azalea has no
+    release that speaks either, so a headless bot stays behind until it does.
     */
-    private static final Map<String, String> BUILT_FOR = Map.of("fabric", "26.3", "azalea", "26.1.2");
+    private static final Map<String, String> BUILT_FOR = Map.of("fabric", "26.4", "azalea", "26.1.2");
 
     private final BotRegistry bots;
     private final BotProvisioner provisioner;

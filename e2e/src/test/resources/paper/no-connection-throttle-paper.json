@@ -1,0 +1,12 @@
+{
+  "file": "/data/config/paper-global.yml",
+  "ops": [
+    {
+      "$set": {
+        "path": "$.misc.connection-throttle",
+        "value": -1,
+        "value-type": "int"
+      }
+    }
+  ]
+}
