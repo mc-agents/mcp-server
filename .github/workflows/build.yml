@@ -214,12 +214,17 @@ jobs:
 
   # Paketo builds one architecture per invocation, and cross-building runs the whole builder under
   # emulation. A native runner each is both faster and simpler; the manifest list joins them after.
+  #
+  # Both are pinned to 24.04, as the arm one always was. ubuntu-latest moved to 26.04, and from
+  # there the push of 0.80.0's image was refused by the registry's front with 413 on one blob,
+  # twice, where the same image went up from 24.04 at 0.79.0; every layer it took then was under
+  # 100MB.
   image:
     needs: tag
     strategy:
       matrix:
         include:
-          - runner: ubuntu-latest
+          - runner: ubuntu-24.04
             arch: amd64
           - runner: ubuntu-24.04-arm
             arch: arm64

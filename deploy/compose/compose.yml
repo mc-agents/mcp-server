@@ -31,7 +31,7 @@ name: mc-agents
 
 services:
   mcp-server:
-    image: junhyung.cloud/mc-agents/mcp-server:0.80.0
+    image: junhyung.cloud/mc-agents/mcp-server:0.80.1
     restart: unless-stopped
     # Only the MCP port is published, and only on loopback.
     #
