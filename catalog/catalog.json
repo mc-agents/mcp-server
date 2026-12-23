@@ -4624,7 +4624,7 @@
             ]
           },
           "minecraftVersion": {
-            "description": "Minecraft version for a bot that has to be started. A fabric bot is built for 26.4 and an azalea bot for 26.1.2. (default: the version its kind is built for)",
+            "description": "Minecraft version for a bot that has to be started. A fabric bot is built for 26.4.1 and an azalea bot for 26.1.2. (default: the version its kind is built for)",
             "type": "string",
             "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"
           },
@@ -12538,5 +12538,5 @@
       }
     }
   ],
-  "catalogHash": "sha256:3bce99634390aa6b77b92857aa88cf2cca2f4e913768357708c46b5be0178cfc"
+  "catalogHash": "sha256:0c31be9688384187cec9ac4c9aceeed07f0e73502b0c370cc5106c465fc62b78"
 }

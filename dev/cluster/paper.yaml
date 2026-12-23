@@ -3,7 +3,7 @@
 # proves there is what an agent sees here.
 #
 # An azalea bot cannot join it. azalea has no release past 26.1.2, a client joins only a server of
-# its own protocol, and this is 26.4; one Paper cannot be both, so the cluster tests fabric.
+# its own protocol, and this is 26.4.1; one Paper cannot be both, so the cluster tests fabric.
 #
 # /data is a claim so a restart keeps the world and the fixture that `make fixture` copied in; an
 # emptyDir would hand back a blank flat world that every reading tool answers "nothing" about.
@@ -42,7 +42,7 @@ spec:
           env:
             - { name: EULA, value: "TRUE" }
             - { name: TYPE, value: PAPER }
-            - { name: VERSION, value: "26.4" }
+            - { name: VERSION, value: "26.4.1" }
             # Bots authenticate offline; an online-mode server turns every one of them away.
             - { name: ONLINE_MODE, value: "FALSE" }
             - { name: MODE, value: creative }

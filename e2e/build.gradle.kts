@@ -46,7 +46,7 @@ tasks.test {
     /* Which bot to drive. CI passes the tag it has just published. */
     systemProperty("e2e.bot.image", providers.gradleProperty("e2e.bot.image")
         .orElse(providers.environmentVariable("E2E_BOT_IMAGE"))
-        .getOrElse("bot-fabric:arm64-mc26.4"))
+        .getOrElse("bot-fabric:arm64-mc26.4.1"))
     val botKind = providers.gradleProperty("e2e.bot.kind")
         .orElse(providers.environmentVariable("E2E_BOT_KIND"))
         .getOrElse("fabric")
@@ -58,7 +58,7 @@ tasks.test {
     */
     systemProperty("e2e.minecraft.version", providers.gradleProperty("e2e.minecraft.version")
         .orElse(providers.environmentVariable("E2E_MINECRAFT_VERSION"))
-        .getOrElse(if (botKind == "azalea") "26.1.2" else "26.4"))
+        .getOrElse(if (botKind == "azalea") "26.1.2" else "26.4.1"))
     /*
     What goes in front of the Paper image's Docker Hub name, as "junhyung.cloud/docker-hub/". Empty
     is Docker Hub itself, so a laptop needs no login; CI sets the registry's proxy cache, which does.

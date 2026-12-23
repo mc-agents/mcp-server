@@ -41,8 +41,8 @@ final class BotWorld implements AutoCloseable {
     /**
      * The Minecraft versions {@link #FAWE_VERSION} is published for on Modrinth. On any other the image
      * refuses to install it and the server never starts, so it is left out there and the WorldEdit
-     * cases are skipped rather than failed: FAWE has no build for 26.4 yet, and the fabric bot moved to
-     * 26.4 without it. Moving FAWE_VERSION on means moving this with it.
+     * cases are skipped rather than failed: FAWE has no build for 26.4 or 26.4.1 yet, and the fabric
+     * bot moved to both without it. Moving FAWE_VERSION on means moving this with it.
      */
     private static final Set<String> FAWE_SUPPORTS = Set.of("26.1", "26.1.1", "26.1.2", "26.2", "26.3");
     private static final int MC_PORT = 25565;

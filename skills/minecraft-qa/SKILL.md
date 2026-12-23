@@ -5,7 +5,7 @@ description: QA a Minecraft server feature by driving real bots through the mc-a
 
 # Minecraft QA with mc-agents
 
-The `mc-agents` MCP drives real Minecraft clients: fabric bots on 26.4, azalea bots on 26.1.2. A
+The `mc-agents` MCP drives real Minecraft clients: fabric bots on 26.4.1, azalea bots on 26.1.2. A
 bot's sentence is evidence of what the client saw, not proof of what the server did; a scenario
 passes only on facts read back from the server.
 
@@ -33,9 +33,9 @@ Write it down before calling a tool, in [scenario-template.md](scenario-template
 
 ## 2. Choose the bot kind
 
-The server's version decides first. A bot joins only a server of its own version, so a 26.4 server
+The server's version decides first. A bot joins only a server of its own version, so a 26.4.1 server
 takes fabric bots and a 26.1.2 one azalea bots; `ping-server` names the version. The development
-cluster's `paper.mc-agents.svc` is 26.4.
+cluster's `paper.mc-agents.svc` is 26.4.1.
 
 `join-server` takes `kind`. Decide from the tools the scenario needs, not from memory: a tool that
 one kind lacks ends its description with `Supported by bots of kind: fabric.`, and calling it on the

@@ -34,7 +34,7 @@ docker compose down                    # keeps the Minecraft assets; `down -v` d
 | --- | --- |
 | `mcp-server` | `/mcp` on `127.0.0.1:3000`, and the bot link on `8765`, which is not published |
 | `bot` | A headless azalea bot, for Minecraft 26.1.2. The scalable one: `--scale bot=N` |
-| `bot-fabric` | One real Minecraft client, for 26.4: screenshots, dialogs and the rest of the fabric-only tools |
+| `bot-fabric` | One real Minecraft client, for 26.4.1: screenshots, dialogs and the rest of the fabric-only tools |
 
 The two are on different Minecraft versions, because azalea has no release past 26.1.2, and a bot
 joins only a server of its own version. Which one you use is decided by the server you have.

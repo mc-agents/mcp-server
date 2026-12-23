@@ -109,13 +109,13 @@ jobs:
         # shards do, so a second shard of it would only pay for another start.
         #
         # Each kind against the Minecraft version it is built for, which is no longer one version:
-        # azalea has no release past 26.1.2, and a 26.1.2 client cannot join a 26.4 server. Moving a
+        # azalea has no release past 26.1.2, and a 26.1.2 client cannot join a 26.4.1 server. Moving a
         # kind to another is a release of its own.
         include:
-          - { kind: fabric, minecraft: "26.4", shard: 1, shards: 4 }
-          - { kind: fabric, minecraft: "26.4", shard: 2, shards: 4 }
-          - { kind: fabric, minecraft: "26.4", shard: 3, shards: 4 }
-          - { kind: fabric, minecraft: "26.4", shard: 4, shards: 4 }
+          - { kind: fabric, minecraft: "26.4.1", shard: 1, shards: 4 }
+          - { kind: fabric, minecraft: "26.4.1", shard: 2, shards: 4 }
+          - { kind: fabric, minecraft: "26.4.1", shard: 3, shards: 4 }
+          - { kind: fabric, minecraft: "26.4.1", shard: 4, shards: 4 }
           - { kind: azalea, minecraft: "26.1.2", shard: 1, shards: 1 }
     env:
       MINECRAFT: ${{ matrix.minecraft }}
